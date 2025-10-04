@@ -1,0 +1,20 @@
+# Dockerfile.dataset
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+
+# Install Python deps
+RUN pip install --no-cache-dir grpcio grpcio-tools
+
+# Copy proto and compile to Python stubs during build
+COPY dataset.proto /app/dataset.proto
+RUN python -m grpc_tools.protoc -I/app --python_out=/app --grpc_python_out=/app /app/dataset.proto
+
+# Copy server, data, and a tiny test client
+COPY dataset.py /app/dataset.py
+COPY addresses.csv.gz /app/addresses.csv.gz
+COPY test_dataset_client.py /app/test_dataset_client.py
+
+EXPOSE 5000
+CMD ["python", "/app/dataset.py"]

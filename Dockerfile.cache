@@ -1,0 +1,17 @@
+# Dockerfile.cache
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+
+# Install dependencies
+RUN pip install --no-cache-dir flask grpcio grpcio-tools
+
+# Copy proto and compile inside image
+COPY dataset.proto /app/dataset.proto
+RUN python -m grpc_tools.protoc -I/app --python_out=/app --grpc_python_out=/app /app/dataset.proto
+
+# Copy code
+COPY cache.py /app/cache.py
+
+EXPOSE 8080
+CMD ["python", "/app/cache.py"]
